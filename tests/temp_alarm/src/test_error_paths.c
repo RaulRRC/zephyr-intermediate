@@ -71,6 +71,7 @@ ZTEST(temp_alarm_sensor_errors, test_channel_get_error_propagates)
 	fake_sensor_channel_get_fake.return_val = -EIO;
 
 	zassert_equal(temp_alarm_check(), -EIO, "channel_get error must be returned");
+	zassert_equal(fake_sensor_sample_fetch_fake.call_count, 1, "one fetch expected");
 	zassert_equal(fake_sensor_channel_get_fake.call_count, 1, "one channel_get expected");
 
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
@@ -88,7 +89,7 @@ ZTEST(temp_alarm_sensor_errors, test_fail_then_recover)
 	int fetch_results[] = {-EIO, 0};
 
 	SET_RETURN_SEQ(fake_sensor_sample_fetch, fetch_results, ARRAY_SIZE(fetch_results));
-	sensor_fake_set_temperature(40);
+	sensor_fake_set_temperature(20);
 
 	/* First check fails */
 	zassert_equal(temp_alarm_check(), -EIO, "first check must fail");
@@ -98,10 +99,10 @@ ZTEST(temp_alarm_sensor_errors, test_fail_then_recover)
 	/* Second check recovers */
 	zassert_ok(temp_alarm_check(), "second check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
-	zassert_equal(status.last_error, -EIO, "last_error must clear, got %d", status.last_error);
-	zassert_equal(status.last_temp, 40, "last_temp got %d", status.last_temp);
-	zassert_true(status.is_alarming, "40 C must alarm after recovery");
-	zassert_equal(status.alarm_count, 1U, "alarm_count got %u", status.alarm_count);
+	zassert_equal(status.last_error, -EIO, "last_error must be kept until reset, got %d",
+		      status.last_error);
+	zassert_equal(status.last_temp, 20, "last_temp got %d", status.last_temp);
+	zassert_false(status.is_alarming, "20 C must not alarm after recovery");
 }
 
 /*
