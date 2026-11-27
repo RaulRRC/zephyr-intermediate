@@ -1,0 +1,9 @@
+# after fix: seq=1, filtered from data/after (babeltrace2 data/after)
+[19:00:00.760000000] (+0.000000000) msgq_put_enter: { id = 134632800, timeout = 0 }
+[19:00:00.760000000] (+0.000000000) thread_sched_ready: { thread_id = 134633152, name = "control" }
+[19:00:00.760000000] (+0.000000000) msgq_put_exit: { id = 134632800, timeout = 0, ret = 0 }
+[19:00:00.760000000] (+0.000000000) named_event: { name = "event_ready", arg0 = 1, arg1 = 0 }
+[19:00:00.760000000] (+0.000000000) thread_sched_ready: { thread_id = 134632960, name = "maintenance" }
+[19:00:00.760000000] (+0.000000000) thread_switched_out: { thread_id = 134637920, name = "idle" }
+[19:00:00.760000000] (+0.000000000) thread_switched_in: { thread_id = 134633152, name = "control" }
+[19:00:00.760000000] (+0.000000000) named_event: { name = "Control_done", arg0 = 1, arg1 = 0 }

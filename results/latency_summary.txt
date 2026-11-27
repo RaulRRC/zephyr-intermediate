@@ -1,0 +1,3 @@
+# Deadline: 10 ms start-latency (DEADLINE_MS=10), same workload and detector
+before: events=33 misses=33 max_latency_ms=40
+after: events=26 misses=0 max_latency_ms=0

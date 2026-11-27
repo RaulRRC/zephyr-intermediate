@@ -9,3 +9,6 @@ project_layout.txt
 
 #vscode
 .vscode
+
+#zephyr build
+zephyr
