@@ -158,6 +158,7 @@ ZTEST(temp_alarm_threshold, test_new_threshold_clears_alarm)
 	zassert_ok(temp_alarm_check(), "check must succeed");
 	zassert_ok(temp_alarm_get_status(&status), "get_status must succeed");
 	zassert_false(status.is_alarming, "alarm must stay cleared");
+	zassert_equal(status.alarm_count, 1U, "alarm_count got %u", status.alarm_count);
 }
 
 /*
@@ -195,4 +196,6 @@ ZTEST(temp_alarm_reset, test_reset_clears_state)
 	zassert_equal(status.alarm_count, 0U, "alarm_count got %u", status.alarm_count);
 	zassert_equal(status.last_temp, 40, "reset must keep last reading, got %d",
 		      status.last_temp);
+	zassert_equal(status.last_error, 0, "reset must leave last_error 0, got %d",
+		      status.last_error);
 }
