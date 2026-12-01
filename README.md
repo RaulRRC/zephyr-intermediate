@@ -55,6 +55,25 @@ ready but `thread_switched_in` is **maintenance** → `busy_wait_enter 45000 us`
 ready the whole time but could not run because a higher-priority thread was
 occupying the CPU.
 
+## Kernel shell inspection (during the delay)
+
+Captured with `kernel thread list` on the original build (control 7 / maintenance 4),
+with the shell thread temporarily raised to priority 2 so it can preempt the busy
+`maintenance` thread. Raw output: `results/shell_before.txt`.
+
+| Thread | Priority | State | Meaning |
+|---|---|---|---|
+| `shell_uart` | 2 | running (`*`) | Highest priority, so it preempts everything to print this snapshot. |
+| `maintenance` | 4 | `queued` (ready) | Woke on the semaphore and is spinning in `k_busy_wait(45000)`. It never blocks, so it keeps the CPU against anything below priority 4. |
+| `control` | 7 | `queued` (ready) | Its event is already in the message queue, so it is **not** `pending`. It is ready but never gets the CPU, because 4 beats 7 (lower number = higher priority). |
+| `logging` | 14 | `pending` | Idle, waiting for log messages. |
+| `idle` | 15 | (empty) | Lowest priority, not scheduled while others are ready. |
+
+`control` being `queued` instead of `pending` is the evidence: the data has arrived and
+the thread is runnable, so the 40 ms latency is CPU time held by a higher-priority
+thread, not a missing event. With the fix (control 4 / maintenance 7), `control`
+preempts `maintenance` and does not stay `queued` behind it.
+
 ## Solution
 
 With `CONTROL_PRIORITY 4` and `MAINTENANCE_PRIORITY 7`, control outranks
