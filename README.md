@@ -55,7 +55,7 @@ ready but `thread_switched_in` is **maintenance** → `busy_wait_enter 45000 us`
 ready the whole time but could not run because a higher-priority thread was
 occupying the CPU.
 
-## Kernel shell inspection (during the delay)
+## Kernel shell inspection
 
 Captured with `kernel thread list` on the original build (control 7 / maintenance 4),
 with the shell thread temporarily raised to priority 2 so it can preempt the busy
@@ -73,6 +73,34 @@ with the shell thread temporarily raised to priority 2 so it can preempt the bus
 the thread is runnable, so the 40 ms latency is CPU time held by a higher-priority
 thread, not a missing event. With the fix (control 4 / maintenance 7), `control`
 preempts `maintenance` and does not stay `queued` behind it.
+
+## Kernel thread list
+❯ Scheduler: 0 since last call
+  Threads:
+   0x8065600 maintenance
+          options: 0x0, priority: 4 timeout: 0
+          state: queued, entry: 0x80497a2
+          stack size 2048, unused 2024, usage 24 / 2048 (1 %)
+
+   0x80656c0 control
+          options: 0x0, priority: 7 timeout: 0
+          state: queued, entry: 0x80497c8
+          stack size 2048, unused 2024, usage 24 / 2048 (1 %)
+
+  *0x8066060 shell_uart
+          options: 0x0, priority: 2 timeout: 0
+          state: queued, entry: 0x805292a
+          stack size 2048, unused 2024, usage 24 / 2048 (1 %)
+
+   0x8065780 logging
+          options: 0x0, priority: 14 timeout: 0
+          state: pending, entry: 0x804c865
+          stack size 768, unused 744, usage 24 / 768 (3 %)
+
+   0x8066960 idle
+          options: 0x1, priority: 15 timeout: 0
+          state: , entry: 0x80565b3
+          stack size 256, unused 232, usage 24 / 256 (9 %)
 
 ## Solution
 
